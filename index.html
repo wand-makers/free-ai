@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Free AI Generator</title>
+<style>
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  text-align: center;
+  padding: 2rem;
+}
+textarea {
+  width: 90%;
+  height: 150px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 16px;
+}
+button {
+  margin-top: 10px;
+  background: #38bdf8;
+  border: none;
+  color: #0f172a;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+button:hover {
+  background: #0ea5e9;
+}
+pre {
+  text-align: left;
+  background: #1e293b;
+  color: #f1f5f9;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+<h1>🤖 Smart AI Generator</h1>
+<p>Type something and let AI create text, code, or lyrics!</p>
+<textarea id="prompt" placeholder="e.g. write a story about a robot in the forest"></textarea><br>
+<button onclick="generate()">Generate</button>
+<pre id="output">Result will appear here...</pre>
+
+<script>
+const models = [
+  "https://api-inference.huggingface.co/models/google/gemma-2b-it",
+  "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.1",
+  "https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct"
+];
+
+async function generate() {
+  const prompt = document.getElementById("prompt").value;
+  const output = document.getElementById("output");
+  output.textContent = "⏳ Thinking...";
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    try {
+      const response = await fetch(model, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inputs: prompt })
+      });
+      const data = await response.json();
+
+      if (data && data[0] && data[0].generated_text) {
+        output.textContent = data[0].generated_text;
+        return;
+      } else {
+        output.textContent = `⚠️ Model ${i + 1} returned no text. Trying next...`;
+      }
+    } catch (err) {
+      output.textContent = `❌ Error with model ${i + 1}: ${err.message}\nTrying next...`;
+    }
+  }
+
+  output.textContent = "🚫 All models failed or are asleep. Try again later!";
+}
+</script>
+</body>
+</html>
